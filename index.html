@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 	<meta charset="utf-8">
-	<meta name="description" content="Visor 3D de nube de puntos">
+	<meta name="description" content="Visor 3D de nube de puntos - Escaneo láser FARO">
 	<meta name="author" content="">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-	<title>Visor 3D - Nube de Puntos</title>
+	<title>Escaneo 3D con láser escáner FARO</title>
 
 	<link rel="stylesheet" type="text/css" href="./build/potree/potree.css">
 	<link rel="stylesheet" type="text/css" href="./libs/jquery-ui/jquery-ui.min.css">
@@ -27,45 +27,44 @@
 	<script src="./libs/jstree/jstree.js"></script>
 	<script src="./build/potree/potree.js"></script>
 	<script src="./libs/plasio/js/laslaz.js"></script>
-	
+
 	<div class="potree_container" style="position: absolute; width: 100%; height: 100%; left: 0px; top: 0px;">
-		<div id="potree_render_area" style="background-image: url('./build/potree/resources/images/background.jpg');">
-		</div>
+		<div id="potree_render_area" style="background-image: url('./build/potree/resources/images/background.jpg');"></div>
 		<div id="potree_sidebar_container"></div>
 	</div>
-	
+
 	<script type="module">
 		import * as THREE from "./libs/three.js/build/three.module.js";
-	
+
 		window.viewer = new Potree.Viewer(document.getElementById("potree_render_area"));
-		
+
 		viewer.setEDLEnabled(true);
 		viewer.setFOV(60);
 		viewer.setPointBudget(2_000_000);
 		viewer.loadSettingsFromURL();
 		viewer.setDescription("Escaneo 3D con láser escáner FARO.");
-		
+
 		viewer.loadGUI(() => {
 			viewer.setLanguage('es');
 			$("#menu_appearance").next().show();
 			viewer.toggleSidebar();
 		});
-		
-		// Carga tu nube de puntos convertida con PotreeConverter
-		Potree.loadPointCloud("./pointclouds/escaneo_faro/metadata.json", "Escaneo FARO", e => {
+
+		// Carga de la nube de puntos desde la ruta exacta en GitHub Pages (sin espacios)
+		const pointcloudPath = "./pointclouds/escaneo_faro/metadata.json";
+
+		Potree.loadPointCloud(pointcloudPath, "Escaneo FARO", e => {
 			let scene = viewer.scene;
 			let pointcloud = e.pointcloud;
-			
+
 			let material = pointcloud.material;
 			material.size = 0.5;
 			material.minSize = 2.0;
 			material.pointSizeType = Potree.PointSizeType.ADAPTIVE;
 			material.shape = Potree.PointShape.SQUARE;
 			material.activeAttributeName = "rgba";
-			
+
 			scene.addPointCloud(pointcloud);
-			
-			// Ajusta la cámara automáticamente para encuadrar toda tu nube
 			viewer.fitToScreen();
 		});
 	</script>
